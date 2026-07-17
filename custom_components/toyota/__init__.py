@@ -32,6 +32,7 @@ from .const import (
     CONF_METRIC_VALUES,
     CONF_POLLING_INTERVAL_MINUTES,
     CONF_POST_COUNT_PER_STOP,
+    CONF_REGION,
     CONF_RETAIN_ON_TRANSIENT_FAILURE,
     DEFAULT_AUTO_DISABLED_STATUS_REFRESH,
     DEFAULT_ENABLE_STATUS_REFRESH,
@@ -40,6 +41,7 @@ from .const import (
     DEFAULT_MAX_CACHE_AGE_MINUTES,
     DEFAULT_POLLING_INTERVAL_MINUTES,
     DEFAULT_POST_COUNT_PER_STOP,
+    DEFAULT_REGION,
     DEFAULT_RETAIN_ON_TRANSIENT_FAILURE,
     DOMAIN,
     PLATFORMS,
@@ -162,12 +164,18 @@ async def async_setup_entry(  # pylint: disable=too-many-statements # noqa: PLR0
     brand = entry.data.get(
         CONF_BRAND, "toyota"
     )  # Get brand from config, default to toyota
+    region = entry.data.get(CONF_REGION, DEFAULT_REGION)
 
     # Map brand selection to API brand code
     brand_map = {"toyota": "T", "lexus": "L"}
     brand_code = brand_map.get(brand, "T")
 
-    _LOGGER.info("Setting up %s integration (brand code: %s)", brand, brand_code)
+    _LOGGER.info(
+        "Setting up %s integration (brand code: %s, region: %s)",
+        brand,
+        brand_code,
+        region,
+    )
 
     (Path(hass.config.config_dir) / ".cache" / "hishel").mkdir(
         parents=True, exist_ok=True
@@ -179,6 +187,7 @@ async def async_setup_entry(  # pylint: disable=too-many-statements # noqa: PLR0
         password=password,
         use_metric=metric_values,
         brand=brand_code,
+        region=region,
     )
 
     try:

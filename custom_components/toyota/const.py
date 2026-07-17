@@ -19,6 +19,10 @@ ISSUES_URL = "https://github.com/pytoyoda/ha_toyota/issues"
 # CONF
 CONF_BRAND = "Brand"
 CONF_BRAND_MAPPING = {"T": "Toyota", "L": "Lexus"}
+# Toyota region/market. Selects which backend (EU, AU, ...) pytoyoda talks to.
+CONF_REGION = "region"
+CONF_REGION_MAPPING = {"EU": "Europe", "AU": "Australia"}
+DEFAULT_REGION = "EU"
 CONF_METRIC_VALUES = "use_metric_values"
 # When True, per-vehicle cached data is returned on transient coordinator
 # failures (Toyota 429, connection timeouts, read timeouts) instead of

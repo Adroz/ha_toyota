@@ -28,6 +28,8 @@ from .const import (
     CONF_METRIC_VALUES,
     CONF_POLLING_INTERVAL_MINUTES,
     CONF_POST_COUNT_PER_STOP,
+    CONF_REGION,
+    CONF_REGION_MAPPING,
     CONF_RETAIN_ON_TRANSIENT_FAILURE,
     DEFAULT_ENABLE_STATUS_REFRESH,
     DEFAULT_FAILED_WAKE_THRESHOLD,
@@ -35,6 +37,7 @@ from .const import (
     DEFAULT_MAX_CACHE_AGE_MINUTES,
     DEFAULT_POLLING_INTERVAL_MINUTES,
     DEFAULT_POST_COUNT_PER_STOP,
+    DEFAULT_REGION,
     DEFAULT_RETAIN_ON_TRANSIENT_FAILURE,
     DOMAIN,
 )
@@ -51,6 +54,9 @@ BRAND_API_MAP = {
     "toyota": "T",
     "lexus": "L",
 }
+
+# Region codes -> user-friendly labels (matches pytoyoda's REGIONS keys)
+REGION_OPTIONS = dict(CONF_REGION_MAPPING)
 
 
 @contextmanager
@@ -88,6 +94,7 @@ class ToyotaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # pylint: dis
         self._email = None
         self._metric_values = True
         self._brand = "toyota"
+        self._region = DEFAULT_REGION
 
     async def async_step_user(self, user_input: dict | None = None) -> Any:  # noqa : ANN401
         """Handle the initial step."""
@@ -97,19 +104,24 @@ class ToyotaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # pylint: dis
             self._email = user_input[CONF_EMAIL]
             self._metric_values = user_input[CONF_METRIC_VALUES]
             self._brand = user_input[CONF_BRAND]
+            self._region = user_input[CONF_REGION]
             unique_id = f"{user_input[CONF_EMAIL].lower()}_{self._brand}"
 
             # Convert brand selection to API code
             brand_code = BRAND_API_MAP.get(self._brand, "T")
 
             _LOGGER.info(
-                "Testing login for %s (brand code: %s)", self._brand, brand_code
+                "Testing login for %s (brand code: %s, region: %s)",
+                self._brand,
+                brand_code,
+                self._region,
             )
 
             client = MyT(
                 username=user_input[CONF_EMAIL],
                 password=user_input[CONF_PASSWORD],
                 brand=brand_code,  # Pass brand code to API client
+                region=self._region,
             )
 
             await self.async_set_unique_id(unique_id)
@@ -167,6 +179,17 @@ class ToyotaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # pylint: dis
                             translation_key=CONF_BRAND,
                         ),
                     ),
+                    vol.Required(
+                        CONF_REGION, default=self._region
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value=key, label=value)
+                                for key, value in REGION_OPTIONS.items()
+                            ],
+                            translation_key=CONF_REGION,
+                        ),
+                    ),
                     vol.Required(CONF_EMAIL, default=self._email): str,
                     vol.Required(CONF_PASSWORD): str,
                     vol.Required(
@@ -188,6 +211,7 @@ class ToyotaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # pylint: dis
         self._email = entry_data[CONF_EMAIL]
         self._metric_values = entry_data[CONF_METRIC_VALUES]
         self._brand = entry_data.get(CONF_BRAND, "toyota")
+        self._region = entry_data.get(CONF_REGION, DEFAULT_REGION)
         return await self.async_step_user()
 
 

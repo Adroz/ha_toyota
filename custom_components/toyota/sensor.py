@@ -318,8 +318,12 @@ def create_sensor_configurations(metric_values: bool) -> list[dict[str, Any]]:  
         },
         {
             "description": ODOMETER_ENTITY_DESCRIPTION,
-            "capability_check": lambda v: get_vehicle_capability(
-                v, "telemetry_capable"
+            # Capability flags are EU-shaped and under-report on some regions
+            # (e.g. AU). Fall back to actual data presence so the sensor is
+            # created whenever the value is available.
+            "capability_check": lambda v: (
+                get_vehicle_capability(v, "telemetry_capable")
+                or (v.dashboard is not None and v.dashboard.odometer is not None)
             ),
             "native_unit": get_length_unit(metric_values),
             "suggested_unit": get_length_unit(metric_values),
@@ -327,7 +331,10 @@ def create_sensor_configurations(metric_values: bool) -> list[dict[str, Any]]:  
         {
             "description": FUEL_LEVEL_ENTITY_DESCRIPTION,
             "capability_check": lambda v: (
-                get_vehicle_capability(v, "fuel_level_available")
+                (
+                    get_vehicle_capability(v, "fuel_level_available")
+                    or (v.dashboard is not None and v.dashboard.fuel_level is not None)
+                )
                 and v.type != "electric"
             ),
             "native_unit": PERCENTAGE,
