@@ -8,7 +8,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Adroz/ha_toyota/issues",
   "requirements": [
-    "pytoyoda @ git+https://github.com/Adroz/pytoyoda@feat/au-region-support",
+    "pytoyoda @ https://github.com/Adroz/pytoyoda/releases/download/v5.1.0-au/pytoyoda-5.1.0-py3-none-any.whl",
     "arrow"
   ],
   "version": "v2.4.0-au"
