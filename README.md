@@ -8,11 +8,33 @@
     <img src="https://brands.home-assistant.io/_/toyota/icon@2x.png" alt="logo" height="200">
 </p>
 
-<h2 align="center">Toyota EU community integration</h2>
+<h2 align="center">Toyota community integration — 🇦🇺 Australia fork</h2>
 
 <p align="center">
     This custom integration aims to provide plug-and-play integration for your Toyota vehicle.
 </p>
+
+> ## 🇦🇺 Australia fork of [`pytoyoda/ha_toyota`](https://github.com/pytoyoda/ha_toyota)
+>
+> The upstream integration supports Toyota Connected Services **Europe** only.
+> This fork adds **Australia** support:
+>
+> - A **Region** selector (Europe / Australia) in the setup dialog.
+> - It installs the AU-patched client from [`Adroz/pytoyoda`](https://github.com/Adroz/pytoyoda)
+>   (via the `requirements` in [`manifest.json`](custom_components/toyota/manifest.json))
+>   instead of the upstream PyPI release.
+>
+> Working on AU today: vehicle info, **odometer**, **fuel level**, **door / lock
+> / window** status, vehicle health and service history. Not yet wired for AU
+> (the app uses different endpoints): location, notifications, trips, EV data —
+> these are skipped gracefully.
+>
+> **Install:** add `https://github.com/Adroz/ha_toyota` as a HACS custom
+> repository (category _Integration_), download it, restart Home Assistant, then
+> add the **Toyota** integration and pick **Australia**.
+>
+> Based on upstream `ha_toyota` v2.4.0. Everything below is upstream
+> documentation and applies to both regions.
 
 ## Summary
 
